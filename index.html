@@ -215,9 +215,9 @@ select.inp{appearance:none}
   <div class="card">
     <label for="inModel">الموديل</label>
     <select class="inp" id="inModel">
-      <option value="gemini-2.5-flash">gemini-2.5-flash (الافضل)</option>
-      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (اسرع)</option>
-      <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+      <option value="gemini-3.8-flash">gemini-3.8-flash (الافضل)</option>
+      <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (اسرع)</option>
     </select>
   </div>
   <div class="card">
@@ -311,7 +311,7 @@ Return ONLY valid JSON, no extra text:
 
 /* ---------- state ---------- */
 var KEY = 'syf_v2';
-var DEF = {settings:{apiKey:'',model:'gemini-2.5-flash',goalCal:2000,goalPro:120},days:{}};
+var DEF = {settings:{apiKey:'',model:'gemini-3.8-flash',goalCal:2000,goalPro:120},days:{}};
 var S = loadState();
 var PROMPT = document.getElementById('GP').value.trim();
 var FOODS = JSON.parse(document.getElementById('FD').textContent);
@@ -490,6 +490,8 @@ async function callGemini(b64, model, useSchema) {
     genCfg.responseSchema = SCHEMA;
     if (model.indexOf('gemini-2.5') === 0) {
       genCfg.thinkingConfig = {thinkingBudget: 0};
+    } else if (/^gemini-(3|4)/.test(model)) {
+      genCfg.thinkingConfig = {thinkingLevel: 'low'};
     }
   }
   var body = {
@@ -550,10 +552,12 @@ function parseItems(raw) {
 }
 
 var MODELS = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash'
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite'
 ];
+/* لو الموديل المحفوظ على الجهاز بقى مش موجود في القائمة، نرجع للافتراضي */
+if (MODELS.indexOf(S.settings.model) < 0) { S.settings.model = DEF.settings.model; }
 
 async function analyze(file) {
   if (!S.settings.apiKey.trim()) {
@@ -954,7 +958,7 @@ function renderHistory() {
 /* ---------- settings ---------- */
 function openSettings() {
   document.getElementById('inKey').value = S.settings.apiKey || '';
-  document.getElementById('inModel').value = S.settings.model || 'gemini-2.5-flash';
+  document.getElementById('inModel').value = S.settings.model || 'gemini-3.8-flash';
   document.getElementById('inGoalCal').value = S.settings.goalCal || 2000;
   document.getElementById('inGoalPro').value = S.settings.goalPro || 120;
   go('scSet');
