@@ -1,7 +1,7 @@
 /* صوّر أكلك — service worker (cache-first)
    بيخلي التطبيق يفتح أوفلاين بعد أول تحميل.
    لو نزلت نسخة جديدة من الملفات، غيّر CACHE من snap-v1 لـ snap-v2. */
-const CACHE = 'snap-v1';
+const CACHE = 'snap-v2';
 const ASSETS = [
   './',
   './index.html',
